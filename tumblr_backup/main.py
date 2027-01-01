@@ -453,7 +453,7 @@ class ApiParser:
                     )
                 else:
                     assert self._last_mode in (None, 'offset')
-                    assert start == (0 if self._last_offset is None else self._last_offset + MAX_POSTS)
+                    assert start == 0 if self._last_offset is None else start > self._last_offset
                     self._last_mode = 'offset'
                     self._last_offset = start
                 posts = list(itertools.islice(it, None, count))
@@ -1413,15 +1413,15 @@ class TumblrBackup:
             mlf = None
 
         try:
-            # Get the JSON entries from the API, which we can only do for MAX_POSTS posts at once.
+            # Get the JSON entries from the API, which we can only do for up to MAX_POSTS posts at once.
             # Posts "arrive" in reverse chronological order. Post #0 is the most recent one.
             i = self.options.skip
 
             next_query: dict[str, Any] | None = None
             while True:
-                # find the upper bound
-                logger.status('Getting {}posts {} to {}{}\r'.format(
-                    'liked ' if self.options.likes else '', i, i + MAX_POSTS - 1,
+                # The API may return fewer than MAX_POSTS posts, so the upper bound isn't known in advance
+                logger.status('Getting {}posts {}+{}\r'.format(
+                    'liked ' if self.options.likes else '', i,
                     '' if count_estimate is None else ' (of {} expected)'.format(count_estimate),
                 ))
 
@@ -1473,7 +1473,7 @@ class TumblrBackup:
                         oldest_date -= 1
                     before = oldest_date
 
-                i += MAX_POSTS
+                i += len(posts)
 
             api_thread.quit()
             backup_pool.wait()  # wait until all posts have been saved
