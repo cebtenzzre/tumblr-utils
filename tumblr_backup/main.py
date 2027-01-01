@@ -1462,7 +1462,7 @@ class TumblrBackup:
                     i += 1  # one post at a time
                     continue
 
-                if prev_archive is None:
+                if api_parser.prev_resps is None:
                     next_query = resp.get('_links', {}).get('next', {}).get('query_params')
                     if next_query is None:
                         logger.info('Backup complete: End of posts\n', account=True)
